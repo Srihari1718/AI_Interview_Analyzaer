@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard | AI Interview Analyzer</title>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Dashboard CSS -->
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+    
+    <style>
+        .section {
+            display: none;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .report-item:hover {
+            border-color: #667eea !important;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2) !important;
+        }
+
+        .report-item button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important;
+        }
+    </style>
+
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2>AI Interview</h2>
+
+        <ul>
+            <li class="active" onclick="showSection('dashboard', this)">📊 Dashboard</li>
+            <li onclick="showSection('reports', this)">📄 Reports</li>
+        </ul>
+
+        <!-- Profile Section -->
+        <div class="profile-box">
+            <img id="sidebarProfilePic" src="/static/images/profile.png" alt="Profile">
+            <p id="username">Welcome, User</p>
+
+            <button onclick="location.href='/profile'">Profile</button>
+            <button onclick="logoutUser()" class="logout">Logout</button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main">
+
+        <!-- DASHBOARD SECTION -->
+        <div id="dashboard-section" class="section active">
+            <h3>Upload Interview Video</h3>
+
+            <div class="upload-box">
+                <input type="file" id="videoUpload" accept="video/*">
+                <label for="videoUpload">Drag & Drop or Click to Upload</label>
+            </div>
+
+            <button class="analyze-btn">Analyze Interview</button>
+        </div>
+
+
+
+
+
+        <!-- REPORTS SECTION -->
+        <div id="reports-section" class="section">
+            <div style="background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);">
+                <h3>📄 Interview Report</h3>
+                <p style="color: #666; margin-top: 10px; margin-bottom: 30px;">Your detailed interview analysis</p>
+
+                <!-- Metrics -->
+                <div class="metrics" style="margin-bottom: 30px;">
+                    <div class="metric-card">
+                        <h4>Speaking Speed</h4>
+                        <p>145 WPM</p>
+                    </div>
+
+                    <div class="metric-card">
+                        <h4>Eye Contact</h4>
+                        <p>72%</p>
+                    </div>
+
+                    <div class="metric-card">
+                        <h4>Confidence Score</h4>
+                        <p>82%</p>
+                    </div>
+
+                    <div class="metric-card">
+                        <h4>Final Score</h4>
+                        <p>78 / 100</p>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="charts" style="margin-bottom: 30px;">
+                    <div class="chart-card">
+                        <h4>Emotion Timeline</h4>
+                        <canvas id="reportEmotionChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- AI Feedback -->
+                <div class="feedback-card">
+                    <h3>AI Feedback</h3>
+                    <ul>
+                        <li>✅ Good speaking pace overall</li>
+                        <li>⚠️ Reduce filler words like "um" and "basically"</li>
+                        <li>💡 Maintain eye contact while answering technical questions</li>
+                        <li>🎯 Pause for 1 second before responding to complex questions</li>
+                    </ul>
+
+                    <button class="download-btn" onclick="downloadReport()">📥 Download PDF Report</button>
+                </div>
+
+                <!-- Output Source -->
+                <div class="feedback-card" style="background: #f0f4ff; margin-top: 30px;">
+                    <h3>📋 Output Source</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div>
+                            <p style="color: #666; font-size: 14px; margin: 10px 0;">Interview Type</p>
+                            <p style="font-weight: 600; color: #333;">Behavioral Interview</p>
+                        </div>
+                        <div>
+                            <p style="color: #666; font-size: 14px; margin: 10px 0;">Video Duration</p>
+                            <p style="font-weight: 600; color: #333;">5 minutes 32 seconds</p>
+                        </div>
+                        <div>
+                            <p style="color: #666; font-size: 14px; margin: 10px 0;">Analysis Date</p>
+                            <p style="font-weight: 600; color: #333;" id="analysisDate">12/20/2024</p>
+                        </div>
+                        <div>
+                            <p style="color: #666; font-size: 14px; margin: 10px 0;">Processing Engine</p>
+                            <p style="font-weight: 600; color: #333;">AI v2.0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+    </div>
+
+    <!-- Chart Scripts -->
+    <script>
+        let chartInstances = {
+            speed: null,
+            emotion: null,
+            reportEmotion: null
+        };
+
+        // Logout function
+        function logoutUser() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('username');
+                localStorage.removeItem('userPassword');
+                localStorage.removeItem('user_id');
+                localStorage.removeItem('token');
+                // Keep profilePicture to persist across login sessions
+                window.location.href = '/login';
+            }
+        }
+
+        // Download Report function
+        function downloadReport() {
+            alert('📥 Downloading PDF Report...\n\nReport generated for your interview analysis.\nFile will be saved as: Interview_Report.pdf');
+        }
+
+        // Show/Hide Sections
+        function showSection(sectionName, element) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Remove active class from all menu items
+            document.querySelectorAll('.sidebar ul li').forEach(li => {
+                li.classList.remove('active');
+            });
+
+            // Show selected section
+            const section = document.getElementById(sectionName + '-section');
+            if (section) {
+                section.classList.add('active');
+            }
+
+            // Activate clicked menu item
+            if (element) {
+                element.classList.add('active');
+            }
+
+            // Re-initialize charts if on dashboard or reports
+            if (sectionName === 'dashboard' || sectionName === 'reports') {
+                setTimeout(() => {
+                    initializeCharts();
+                }, 100);
+            }
+        }
+
+        function initializeCharts() {
+            // Speed Chart
+            const speedCtx = document.getElementById('speedChart');
+            if (speedCtx && !chartInstances.speed) {
+                chartInstances.speed = new Chart(speedCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['0s', '30s', '60s', '90s', '120s'],
+                        datasets: [{
+                            label: 'Words Per Minute',
+                            data: [130, 145, 160, 150, 140],
+                            fill: false,
+                            tension: 0.4,
+                            borderColor: '#667eea',
+                            backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                            pointBackgroundColor: '#667eea',
+                            pointBorderColor: '#fff',
+                            pointBorderWidth: 2,
+                            pointRadius: 5
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: {
+                                display: true,
+                                labels: {
+                                    usePointStyle: true
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Emotion Chart
+            const emotionCtx = document.getElementById('emotionChart');
+            if (emotionCtx && !chartInstances.emotion) {
+                chartInstances.emotion = new Chart(emotionCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Happy', 'Neutral', 'Nervous', 'Confused'],
+                        datasets: [{
+                            label: 'Emotion Frequency (%)',
+                            data: [40, 30, 20, 10],
+                            backgroundColor: [
+                                'rgb(34, 197, 94)',
+                                'rgb(102, 126, 234)',
+                                'rgb(245, 158, 11)',
+                                'rgb(239, 68, 68)'
+                            ],
+                            borderRadius: 8,
+                            borderSkipped: false
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 50
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Report Emotion Chart
+            const reportEmotionCtx = document.getElementById('reportEmotionChart');
+            if (reportEmotionCtx && !chartInstances.reportEmotion) {
+                chartInstances.reportEmotion = new Chart(reportEmotionCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Happy', 'Neutral', 'Nervous', 'Confused'],
+                        datasets: [{
+                            label: 'Emotion Frequency (%)',
+                            data: [40, 30, 20, 10],
+                            backgroundColor: [
+                                'rgb(34, 197, 94)',
+                                'rgb(102, 126, 234)',
+                                'rgb(245, 158, 11)',
+                                'rgb(239, 68, 68)'
+                            ],
+                            borderRadius: 8,
+                            borderSkipped: false
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 50
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load saved profile picture from localStorage
+            const savedProfilePicture = localStorage.getItem('profilePicture');
+            if (savedProfilePicture) {
+                document.getElementById('sidebarProfilePic').src = savedProfilePicture;
+            }
+
+            // Load username
+            const username = localStorage.getItem('username') || 'User';
+            const usernameElement = document.getElementById('username');
+            if (usernameElement) {
+                usernameElement.textContent = 'Welcome, ' + username;
+            }
+
+            // Load complete profile data from backend if not in localStorage
+            const userId = localStorage.getItem('user_id');
+            if (userId && !localStorage.getItem('fullName')) {
+                fetch(`/user/profile/${userId}`)
+                    .then(response => {
+                        if (response.ok) {
+                            return response.json();
+                        }
+                        throw new Error('Failed to load profile');
+                    })
+                    .then(data => {
+                        // Store complete profile data
+                        localStorage.setItem('fullName', data.full_name || '');
+                        localStorage.setItem('age', data.age || '');
+                        localStorage.setItem('gender', data.gender || '');
+                        localStorage.setItem('email', data.email || '');
+                        localStorage.setItem('mobile', data.mobile || '');
+                        localStorage.setItem('profilePicture', data.profile_pic || savedProfilePicture);
+                        localStorage.setItem('emailVerified', data.email_verified || false);
+                        localStorage.setItem('mobileVerified', data.mobile_verified || false);
+                    })
+                    .catch(error => console.log('Profile data loaded from localStorage'));
+            }
+
+            initializeCharts();
+        });
+    </script>
+
+</body>
+
+</html>

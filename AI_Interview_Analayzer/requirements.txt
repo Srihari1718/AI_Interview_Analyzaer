@@ -1,0 +1,51 @@
+fastapi
+uvicorn
+sqlalchemy
+python-jose
+python-dotenv
+email-validator
+python-multipart
+argon2-cffi
+passlib
+pydantic
+
+# Computer Vision & Image Processing
+opencv-python
+mediapipe
+pillow
+
+# Audio & Voice Analysis
+librosa
+openai-whisper
+soundfile
+scipy
+
+# ML & Emotion Detection
+deepface
+tensorflow
+numpy
+
+# Text Analysis
+textblob
+nltk
+
+# Video Processing
+moviepy
+imageio
+
+# Report Generation & Visualization
+reportlab
+matplotlib
+pandas
+
+# Database
+sqlalchemy
+pymysql
+
+# Environment & Configuration
+python-dotenv
+pydantic[dotenv]
+
+# Utilities
+requests
+twilio

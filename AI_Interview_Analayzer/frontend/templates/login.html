@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | AI Interview Analyzer</title>
+    <link rel="stylesheet" href="/static/css/auth.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-image: url('/static/image/auth-bg-pattern.svg');
+            background-attachment: fixed;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 450px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-close {
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .modal-close:hover {
+            color: #333;
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .alert-error {
+            background: #fee;
+            color: #c33;
+            border: 1px solid #fcc;
+        }
+
+        .alert-success {
+            background: #efe;
+            color: #3c3;
+            border: 1px solid #cfc;
+        }
+
+        .alert-info {
+            background: #eef;
+            color: #33c;
+            border: 1px solid #ccf;
+        }
+
+        .success-message {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .success-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="auth-container">
+        <h2>🔐 Login</h2>
+
+        <div id="successAlert"></div>
+        <div id="loginError"></div>
+
+        <form id="loginForm" onsubmit="handleLogin(event)">
+            <input type="text" id="username" name="username" placeholder="Username" required>
+            <input type="password" id="password" name="password" placeholder="Password" required>
+            <button type="submit">Login</button>
+        </form>
+
+        <br>
+        <div style="text-align: center;">
+            <a href="#" onclick="openForgotModal('forgot-password'); return false;">Forgot Password?</a>
+            <span style="margin: 0 10px;">|</span>
+            <a href="#" onclick="openForgotModal('forgot-username'); return false;">Forgot Username?</a>
+        </div>
+        <br>
+        <a href="/register" style="text-align: center; display: block;">New User? Register</a>
+    </div>
+
+    <!-- Forgot Password Modal -->
+    <div id="forgotPasswordModal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeForgotModal('forgot-password')">&times;</span>
+            <h3 style="color: #667eea; margin-bottom: 20px;">Reset Password</h3>
+            
+            <div id="forgotPasswordError"></div>
+
+            <div id="forgotPasswordStep1">
+                <p style="font-size: 14px; color: #666; margin-bottom: 15px;">Enter your email address to receive an OTP</p>
+                <input type="email" id="forgotPasswordEmail" placeholder="your@email.com" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 10px; box-sizing: border-box; margin-bottom: 15px; font-size: 14px;">
+                <button type="button" onclick="forgotPasswordSendOTP()" style="width: 100%; padding: 12px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 10px; cursor: pointer; font-weight: 600;">Send OTP</button>
+            </div>
+
+            <div id="forgotPasswordStep2" style="display: none;">
+                <p style="font-size: 14px; color: #666; margin-bottom: 15px;">Enter the 6-digit OTP</p>
+                <input type="text" id="forgotPasswordOTP" placeholder="000000" maxlength="6" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 10px; box-sizing: border-box; margin-bottom: 15px; font-size: 14px; text-align: center; letter-spacing: 5px;">
+                <button type="button" onclick="forgotPasswordVerifyOTP()" style="width: 100%; padding: 12px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 10px; cursor: pointer; font-weight: 600;">Verify OTP</button>
+            </div>
+
+            <div id="forgotPasswordStep3" style="display: none;">
+                <p style="font-size: 14px; color: #666; margin-bottom: 15px;">Enter your new password</p>
+                <input type="password" id="newPassword" placeholder="New Password" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 10px; box-sizing: border-box; margin-bottom: 15px; font-size: 14px;">
+                <input type="password" id="confirmNewPassword" placeholder="Confirm Password" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 10px; box-sizing: border-box; margin-bottom: 15px; font-size: 14px;">
+                <button type="button" onclick="resetPassword()" style="width: 100%; padding: 12px; background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); color: white; border: none; border-radius: 10px; cursor: pointer; font-weight: 600;">Reset Password</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Forgot Username Modal -->
+    <div id="forgotUsernameModal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeForgotModal('forgot-username')">&times;</span>
+            <h3 style="color: #667eea; margin-bottom: 20px;">Recover Username</h3>
+            
+            <div id="forgotUsernameError"></div>
+
+            <div id="forgotUsernameStep1">
+                <p style="font-size: 14px; color: #666; margin-bottom: 15px;">Enter your email address and mobile number will receive your credentials</p>
+                <input type="email" id="forgotUsernameEmail" placeholder="your@email.com" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 10px; box-sizing: border-box; margin-bottom: 15px; font-size: 14px;">
+                <button type="button" onclick="forgotUsernameSendOTP()" style="width: 100%; padding: 12px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 10px; cursor: pointer; font-weight: 600;">Send OTP</button>
+            </div>
+
+            <div id="forgotUsernameStep2" style="display: none;">
+                <p style="font-size: 14px; color: #666; margin-bottom: 15px;">Enter the 6-digit OTP sent to your email</p>
+                <input type="text" id="forgotUsernameOTP" placeholder="000000" maxlength="6" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 10px; box-sizing: border-box; margin-bottom: 15px; font-size: 14px; text-align: center; letter-spacing: 5px;">
+                <button type="button" onclick="forgotUsernameVerifyOTP()" style="width: 100%; padding: 12px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 10px; cursor: pointer; font-weight: 600;">Recover Username</button>
+            </div>
+
+            <div id="forgotUsernameStep3" style="display: none; text-align: center;">
+                <div class="success-message">
+                    <div class="success-icon">✅</div>
+                    <p>Your username and temporary password have been sent to your email.</p>
+                    <p style="font-size: 12px; color: #666; margin-top: 10px;">Please check your email to continue.</p>
+                </div>
+                <button type="button" onclick="closeForgotModal('forgot-username')" style="width: 100%; padding: 12px; background: #667eea; color: white; border: none; border-radius: 10px; cursor: pointer; font-weight: 600;">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check for success message
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('registered') === 'success') {
+            const alert = document.getElementById('successAlert');
+            alert.innerHTML = '<div class="alert alert-success">✅ Registration successful! Please login with your credentials.</div>';
+        }
+
+        async function handleLogin(event) {
+            event.preventDefault();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const errorDiv = document.getElementById('loginError');
+
+            if (!username || !password) {
+                errorDiv.innerHTML = '<div class="alert alert-error">Please enter username and password</div>';
+                return;
+            }
+
+            try {
+                const response = await fetch('/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    errorDiv.innerHTML = `<div class="alert alert-error">${data.detail || 'Login failed'}</div>`;
+                    return;
+                }
+
+                // Store token and user data
+                localStorage.setItem('token', data.token);
+                localStorage.setItem('user_id', data.user_id);
+                localStorage.setItem('username', data.username);
+                
+                // Store profile picture if provided
+                if (data.profile_pic) {
+                    localStorage.setItem('profilePicture', data.profile_pic);
+                }
+
+                // Fetch complete profile data from backend
+                try {
+                    const profileResponse = await fetch(`/user/profile/${data.user_id}`);
+                    if (profileResponse.ok) {
+                        const profileData = await profileResponse.json();
+                        
+                        // Store complete profile data
+                        localStorage.setItem('fullName', profileData.full_name || '');
+                        localStorage.setItem('age', profileData.age || '');
+                        localStorage.setItem('gender', profileData.gender || '');
+                        localStorage.setItem('email', profileData.email || '');
+                        localStorage.setItem('mobile', profileData.mobile || '');
+                        localStorage.setItem('profilePicture', profileData.profile_pic || data.profile_pic);
+                        localStorage.setItem('emailVerified', profileData.email_verified || false);
+                        localStorage.setItem('mobileVerified', profileData.mobile_verified || false);
+                    }
+                } catch (error) {
+                    console.log('Profile data will be loaded from backend when needed');
+                }
+
+                // Redirect to dashboard
+                window.location.href = '/dashboard';
+            } catch (error) {
+                errorDiv.innerHTML = `<div class="alert alert-error">Error: ${error.message}</div>`;
+                console.error('Login error:', error);
+            }
+        }
+
+        function openForgotModal(type) {
+            document.getElementById(type === 'forgot-password' ? 'forgotPasswordModal' : 'forgotUsernameModal').classList.add('active');
+        }
+
+        function closeForgotModal(type) {
+            document.getElementById(type === 'forgot-password' ? 'forgotPasswordModal' : 'forgotUsernameModal').classList.remove('active');
+            // Reset form
+            const errorDiv = document.getElementById(type === 'forgot-password' ? 'forgotPasswordError' : 'forgotUsernameError');
+            errorDiv.innerHTML = '';
+        }
+
+        let forgotPasswordMobile = '';
+
+        async function forgotPasswordSendOTP() {
+            const mobile = document.getElementById('forgotPasswordMobile').value.trim();
+            const errorDiv = document.getElementById('forgotPasswordError');
+
+            if (!mobile) {
+                errorDiv.innerHTML = '<div class="alert alert-error">Please enter your mobile number</div>';
+                return;
+            }
+
+            try {
+                const response = await fetch('/auth/forgot-password/request', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ mobile })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    errorDiv.innerHTML = `<div class="alert alert-error">${data.detail || 'Failed to send OTP'}</div>`;
+                    return;
+                }
+
+                forgotPasswordMobile = mobile;
+                document.getElementById('forgotPasswordStep1').style.display = 'none';
+                document.getElementById('forgotPasswordStep2').style.display = 'block';
+                errorDiv.innerHTML = `<div class="alert alert-info">OTP: ${data.otp || '(Check console)'}</div>`;
+            } catch (error) {
+                errorDiv.innerHTML = `<div class="alert alert-error">Error: ${error.message}</div>`;
+            }
+        }
+
+        async function forgotPasswordVerifyOTP() {
+            const otp = document.getElementById('forgotPasswordOTP').value.trim();
+            const errorDiv = document.getElementById('forgotPasswordError');
+
+            if (otp.length !== 6) {
+                errorDiv.innerHTML = '<div class="alert alert-error">Please enter 6-digit OTP</div>';
+                return;
+            }
+
+            try {
+                const response = await fetch('/auth/forgot-password/verify-otp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        mobile: forgotPasswordMobile,
+                        otp_code: otp
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    errorDiv.innerHTML = `<div class="alert alert-error">${data.detail || 'Invalid OTP'}</div>`;
+                    return;
+                }
+
+                document.getElementById('forgotPasswordStep2').style.display = 'none';
+                document.getElementById('forgotPasswordStep3').style.display = 'block';
+                errorDiv.innerHTML = '';
+            } catch (error) {
+                errorDiv.innerHTML = `<div class="alert alert-error">Error: ${error.message}</div>`;
+            }
+        }
+
+        async function resetPassword() {
+            const mobile = forgotPasswordMobile;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmNewPassword').value;
+            const errorDiv = document.getElementById('forgotPasswordError');
+
+            if (!newPassword) {
+                errorDiv.innerHTML = '<div class="alert alert-error">Please enter new password</div>';
+                return;
+            }
+
+            if (newPassword !== confirmPassword) {
+                errorDiv.innerHTML = '<div class="alert alert-error">Passwords do not match</div>';
+                return;
+            }
+
+            if (newPassword.length < 6) {
+                errorDiv.innerHTML = '<div class="alert alert-error">Password must be at least 6 characters</div>';
+                return;
+            }
+
+            try {
+                const response = await fetch('/auth/forgot-password/reset', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        mobile: mobile,
+                        new_password: newPassword,
+                        confirm_password: confirmPassword
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    errorDiv.innerHTML = `<div class="alert alert-error">${data.detail || 'Failed to reset password'}</div>`;
+                    return;
+                }
+
+                errorDiv.innerHTML = '<div class="alert alert-success">✅ Password reset successfully! Redirecting to login...</div>';
+                setTimeout(() => {
+                    closeForgotModal('forgot-password');
+                    document.getElementById('loginForm').reset();
+                }, 2000);
+            } catch (error) {
+                errorDiv.innerHTML = `<div class="alert alert-error">Error: ${error.message}</div>`;
+            }
+        }
+
+        let forgotUsernameMobile = '';
+
+        async function forgotUsernameSendOTP() {
+            const mobile = document.getElementById('forgotUsernameMobile').value.trim();
+            const errorDiv = document.getElementById('forgotUsernameError');
+
+            if (!mobile) {
+                errorDiv.innerHTML = '<div class="alert alert-error">Please enter your mobile number</div>';
+                return;
+            }
+
+            try {
+                const response = await fetch('/auth/forgot-username/request', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ mobile })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    errorDiv.innerHTML = `<div class="alert alert-error">${data.detail || 'Failed to send OTP'}</div>`;
+                    return;
+                }
+
+                forgotUsernameMobile = mobile;
+                document.getElementById('forgotUsernameStep1').style.display = 'none';
+                document.getElementById('forgotUsernameStep2').style.display = 'block';
+                errorDiv.innerHTML = `<div class="alert alert-info">OTP: ${data.otp || '(Check console)'}</div>`;
+            } catch (error) {
+                errorDiv.innerHTML = `<div class="alert alert-error">Error: ${error.message}</div>`;
+            }
+        }
+
+        async function forgotUsernameVerifyOTP() {
+            const otp = document.getElementById('forgotUsernameOTP').value.trim();
+            const errorDiv = document.getElementById('forgotUsernameError');
+
+            if (otp.length !== 6) {
+                errorDiv.innerHTML = '<div class="alert alert-error">Please enter 6-digit OTP</div>';
+                return;
+            }
+
+            try {
+                const response = await fetch('/auth/forgot-username/verify-otp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        mobile: forgotUsernameMobile,
+                        otp_code: otp
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    errorDiv.innerHTML = `<div class="alert alert-error">${data.detail || 'Invalid OTP'}</div>`;
+                    return;
+                }
+
+                document.getElementById('forgotUsernameStep2').style.display = 'none';
+                document.getElementById('forgotUsernameStep3').style.display = 'block';
+                errorDiv.innerHTML = '';
+            } catch (error) {
+                errorDiv.innerHTML = `<div class="alert alert-error">Error: ${error.message}</div>`;
+            }
+        }
+
+        // Close modal when clicking outside
+        window.addEventListener('click', (event) => {
+            const passwordModal = document.getElementById('forgotPasswordModal');
+            const usernameModal = document.getElementById('forgotUsernameModal');
+            
+            if (event.target === passwordModal) {
+                closeForgotModal('forgot-password');
+            }
+            if (event.target === usernameModal) {
+                closeForgotModal('forgot-username');
+            }
+        });
+    </script>
+</body>
+</html>
+

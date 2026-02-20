@@ -1,0 +1,12 @@
+{
+  "name": "ai-interview-analayzer-node-helpers",
+  "version": "1.0.0",
+  "description": "Optional node helpers for email sending (nodemailer)",
+  "scripts": {
+    "send-email": "node backend/email_nodemailer.js"
+  },
+  "dependencies": {
+    "nodemailer": "^6.9.4",
+    "dotenv": "^16.3.1"
+  }
+}
